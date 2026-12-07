@@ -13,7 +13,10 @@
     @endcan
     @if (session('status')) <p>{{ session('status') }}</p> @endif
     <table border="1">
-        <tr><th>Kode</th><th>Judul</th><th>Kategori</th>@can('kelola-buku') <th>Aksi</th> @endcan</tr>
+        <tr>
+            <th>Kode</th><th>Judul</th><th>Kategori</th>
+            @can('kelola-buku') <th>Aksi</th> @endcan
+        </tr>
         @foreach ($bukus as $buku)
             <tr>
                 <td>{{ $buku->kode }}</td>
@@ -22,7 +25,7 @@
                 @can('kelola-buku')
                     <td>
                         <a href="{{ route('buku.edit', $buku) }}">Ubah</a>
-                        <form action="{{ route('buku.destroy', $buku) }}" method="POST">
+                        <form method="POST" action="{{ route('buku.destroy', $buku) }}">
                             @csrf @method('DELETE')
                             <button type="submit">Hapus</button>
                         </form>
