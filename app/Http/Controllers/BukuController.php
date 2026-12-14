@@ -16,16 +16,23 @@ class BukuController extends Controller
         $filter = $request->validate([
             'cari' => ['nullable', 'string', 'max:100'],
             'kategori_id' => ['nullable', 'integer', 'exists:kategoris,id'],
+        ], [
+            'cari.max' => 'Kata kunci pencarian maksimal 100 karakter.',
+            'kategori_id.integer' => 'Kategori tidak valid.',
+            'kategori_id.exists' => 'Kategori yang dipilih tidak ada.',
         ]);
 
         $cari = trim((string) ($filter['cari'] ?? ''));
         $kategoriId = $filter['kategori_id'] ?? null;
 
+        // Karakter ! % _ pada kata kunci dianggap teks biasa, bukan wildcard LIKE.
+        $pola = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $cari);
+
         $kategoris = Kategori::orderBy('nama')->get();
 
         $bukus = Buku::with('kategori')
             ->when($cari !== '', fn ($q) =>
-                $q->where('judul', 'like', '%'.$cari.'%'))
+                $q->whereRaw("judul like ? escape '!'", ['%'.$pola.'%']))
             ->when($kategoriId, fn ($q, $id) =>
                 $q->where('kategori_id', $id))
             ->orderBy('kode')->get();

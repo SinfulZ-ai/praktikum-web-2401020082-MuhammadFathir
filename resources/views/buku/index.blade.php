@@ -20,6 +20,13 @@
         </p>
         <button type="submit">Terapkan</button>
     </form>
+    @if ($errors->any())
+        <ul>
+            @foreach ($errors->all() as $pesan)
+                <li>{{ $pesan }}</li>
+            @endforeach
+        </ul>
+    @endif
     @can('kelola-buku')
         <p><a href="{{ route('buku.create') }}">Tambah Buku</a></p>
     @endcan
